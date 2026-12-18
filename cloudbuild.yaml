@@ -1,0 +1,82 @@
+substitutions:
+  _SERVICE: mittagongcleaning
+  _REGION: australia-southeast1
+  _DEPLOY_ENV: production
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - id: install
+    name: node:22-bookworm-slim
+    entrypoint: npm
+    args: ["ci"]
+
+  - id: typecheck
+    name: node:22-bookworm-slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        mkdir -p .next/types
+        test -f .next/types/routes.d.ts || printf 'export {}\n' > .next/types/routes.d.ts
+        npx tsc --noEmit
+
+  - id: build-app
+    name: node:22-bookworm-slim
+    entrypoint: npm
+    args: ["run", "build"]
+    env:
+      - NEXT_TELEMETRY_DISABLED=1
+      - NEXT_PUBLIC_SITE_URL=https://mittagongcleaning.com.au
+
+  - id: docker-build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg
+      - DEPLOY_ENV=${_DEPLOY_ENV}
+      - --build-arg
+      - GIT_COMMIT=${BUILD_ID}
+      - --build-arg
+      - NEXT_PUBLIC_SITE_URL=https://mittagongcleaning.com.au
+      - --build-arg
+      - NEXT_PUBLIC_GA_ID=
+      - --build-arg
+      - NEXT_PUBLIC_KOOKA_SITE_KEY=
+      - -t
+      - gcr.io/$PROJECT_ID/${_SERVICE}:${BUILD_ID}
+      - -t
+      - gcr.io/$PROJECT_ID/${_SERVICE}:latest
+      - .
+
+  - id: docker-push
+    name: gcr.io/cloud-builders/docker
+    args: ["push", "gcr.io/$PROJECT_ID/${_SERVICE}:${BUILD_ID}"]
+
+  - id: docker-push-latest
+    name: gcr.io/cloud-builders/docker
+    args: ["push", "gcr.io/$PROJECT_ID/${_SERVICE}:latest"]
+
+  - id: deploy-cloud-run
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=gcr.io/$PROJECT_ID/${_SERVICE}:${BUILD_ID}
+      - --region=${_REGION}
+      - --platform=managed
+      - --port=8080
+      - --allow-unauthenticated
+      - --min-instances=0
+      - --max-instances=3
+      - --memory=512Mi
+      - --cpu=1
+      - --timeout=60s
+      - --update-env-vars=DEPLOY_ENV=${_DEPLOY_ENV},GIT_COMMIT=${BUILD_ID}
+
+images:
+  - gcr.io/$PROJECT_ID/${_SERVICE}:${BUILD_ID}
+  - gcr.io/$PROJECT_ID/${_SERVICE}:latest
