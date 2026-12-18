@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { SERVICES } from "@/config/services";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { ServiceCard } from "@/components/ui/ServiceCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { allServicesOfferCatalog, breadcrumbSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -30,11 +30,7 @@ export default function ServicesIndexPage() {
       </p>
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         {SERVICES.map((service) => (
-          <Link key={service.slug} href={service.href} className="card p-6 no-underline hover:border-parade">
-            <p className="text-sm font-semibold text-parade">{service.fromLabel}</p>
-            <h2 className="mt-1 font-display text-2xl text-olive">{service.label}</h2>
-            <p className="mt-2 text-sm text-muted">{service.summary}</p>
-          </Link>
+          <ServiceCard key={service.slug} service={service} titleAs="h2" />
         ))}
       </div>
     </div>

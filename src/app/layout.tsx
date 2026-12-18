@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import { SITE } from "@/config/site";
+import { OG_IMAGE } from "@/config/images";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { StickyCallBar } from "@/components/layout/StickyCallBar";
@@ -35,6 +36,18 @@ export const metadata: Metadata = {
     locale: "en_AU",
     siteName: SITE.brand,
     url: SITE.url,
+    images: [
+      {
+        url: OG_IMAGE.src,
+        width: OG_IMAGE.width,
+        height: OG_IMAGE.height,
+        alt: OG_IMAGE.alt,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [OG_IMAGE.src],
   },
   robots: { index: true, follow: true },
   icons: { icon: "/favicon.ico" },

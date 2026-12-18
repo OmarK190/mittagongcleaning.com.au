@@ -4,9 +4,11 @@ import type { Metadata } from "next";
 import { SERVICES, getService } from "@/config/services";
 import { SUBURBS } from "@/config/suburbs";
 import { SITE } from "@/config/site";
+import { SERVICE_PHOTOS } from "@/config/images";
 import { ServiceLeadForm } from "@/components/forms/ServiceLeadForm";
 import { FaqList } from "@/components/ui/FaqList";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { SiteImage } from "@/components/ui/SiteImage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -31,11 +33,19 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const service = getService(slug);
   if (!service) notFound();
+  const photo = SERVICE_PHOTOS[service.slug];
 
   return (
     <div className="container-page py-10">
       <JsonLd
-        data={serviceSchema(service.slug, service.label, service.summary, absoluteUrl(service.href), service.fromCents)}
+        data={serviceSchema(
+          service.slug,
+          service.label,
+          service.summary,
+          absoluteUrl(service.href),
+          service.fromCents,
+          photo.src,
+        )}
       />
       <JsonLd data={faqSchema(service.faqs)} />
       <JsonLd
@@ -59,6 +69,11 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <h1 className="mt-2 font-display text-4xl text-olive sm:text-5xl">
             {service.label} in Mittagong and the Southern Highlands
           </h1>
+          <SiteImage
+            photo={photo}
+            sizes="(max-width: 1024px) calc(100vw - 2rem), 560px"
+            className="mt-6"
+          />
           <p className="mt-4 text-lg leading-relaxed text-muted">{service.intro}</p>
           <p className="mt-4 text-sm text-muted">{service.whoFor}</p>
         </div>

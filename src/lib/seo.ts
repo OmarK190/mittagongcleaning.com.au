@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
 import { SITE, absoluteUrl } from "@/config/site";
+import { OG_IMAGE } from "@/config/images";
+
+const ogImage = {
+  url: OG_IMAGE.src,
+  width: OG_IMAGE.width,
+  height: OG_IMAGE.height,
+  alt: OG_IMAGE.alt,
+};
 
 export function pageMetadata(input: {
   title: string;
@@ -21,11 +29,13 @@ export function pageMetadata(input: {
       siteName: SITE.brand,
       locale: "en_AU",
       type: "website",
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title: branded,
       description: input.description,
+      images: [OG_IMAGE.src],
     },
   };
 }

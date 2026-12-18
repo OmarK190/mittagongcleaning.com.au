@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getSuburb, nearbySuburbs, SUBURBS } from "@/config/suburbs";
 import { SERVICES } from "@/config/services";
 import { SITE } from "@/config/site";
+import { AREAS_BANNER } from "@/config/images";
 import {
   POLICIES,
   PROPERTY_SIZES,
@@ -13,6 +14,7 @@ import {
 import { CallbackForm } from "@/components/forms/CallbackForm";
 import { FaqList } from "@/components/ui/FaqList";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { SiteImage } from "@/components/ui/SiteImage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -62,6 +64,7 @@ export default async function SuburbPage({ params }: { params: Promise<{ slug: s
           suburb.headline,
           absoluteUrl(`/areas/${suburb.slug}`),
           regularHouseCents(studio.endOfLeaseCents),
+          AREAS_BANNER.src,
         )}
       />
       <JsonLd data={faqSchema(faqs)} />
@@ -86,6 +89,14 @@ export default async function SuburbPage({ params }: { params: Promise<{ slug: s
             {suburb.name} NSW {suburb.postcode}
           </p>
           <h1 className="mt-2 font-display text-4xl text-olive sm:text-5xl">{suburb.headline}</h1>
+          <SiteImage
+            photo={{
+              ...AREAS_BANNER,
+              alt: `Sandstone terrace, timber French doors and pines typical of homes we clean in ${suburb.name}`,
+            }}
+            sizes="(max-width: 1024px) calc(100vw - 2rem), 560px"
+            className="mt-6"
+          />
           <p className="mt-4 text-lg leading-relaxed text-muted">{suburb.intro}</p>
           <p className="mt-4 text-[15px] leading-relaxed text-muted">{suburb.local}</p>
           <p className="mt-4 text-sm text-muted">

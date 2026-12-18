@@ -16,7 +16,7 @@ export function localBusinessSchema() {
     url: SITE.url,
     telephone: SITE.phoneHref.replace("tel:", ""),
     email: SITE.email,
-    image: absoluteUrl("/opengraph-image"),
+    image: [absoluteUrl("/images/og-hero.jpg"), absoluteUrl("/images/hero-southern-highlands.webp")],
     priceRange: "$$",
     currenciesAccepted: "AUD",
     paymentAccepted: "Card, Klarna, Afterpay, Zip, Bank transfer",
@@ -59,13 +59,21 @@ export function localBusinessSchema() {
   };
 }
 
-export function serviceSchema(_slug: string, name: string, description: string, url: string, fromCents: number) {
+export function serviceSchema(
+  _slug: string,
+  name: string,
+  description: string,
+  url: string,
+  fromCents: number,
+  imageSrc?: string,
+) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
     name,
     description,
     url,
+    ...(imageSrc ? { image: absoluteUrl(imageSrc) } : {}),
     provider: { "@id": `${SITE.url}/#business` },
     areaServed: SUBURBS.map((suburb) => suburb.name),
     offers: {

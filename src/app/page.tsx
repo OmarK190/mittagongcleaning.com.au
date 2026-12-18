@@ -3,6 +3,7 @@ import { SITE } from "@/config/site";
 import { SERVICES } from "@/config/services";
 import { SUBURBS } from "@/config/suburbs";
 import { HOME_FAQS } from "@/config/homeFaqs";
+import { AREAS_BANNER, HERO_PHOTO } from "@/config/images";
 import {
   POLICIES,
   PROPERTY_SIZES,
@@ -13,6 +14,8 @@ import {
 import { CallbackForm } from "@/components/forms/CallbackForm";
 import { PriceEstimator } from "@/components/pricing/PriceEstimator";
 import { FaqList } from "@/components/ui/FaqList";
+import { ServiceCard } from "@/components/ui/ServiceCard";
+import { SiteImage } from "@/components/ui/SiteImage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, allServicesOfferCatalog } from "@/lib/schema";
 
@@ -29,6 +32,13 @@ export default function HomePage() {
         </div>
         <div className="container-page relative grid gap-10 py-14 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
           <div>
+            <SiteImage
+              photo={HERO_PHOTO}
+              priority
+              sizes="(max-width: 1024px) calc(100vw - 2rem), 600px"
+              className="mb-6"
+              radiusClass="rounded-2xl"
+            />
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold">
               Mittagong NSW 2575 · Southern Highlands
             </p>
@@ -83,16 +93,7 @@ export default function HomePage() {
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICES.map((service) => (
-            <Link
-              key={service.slug}
-              href={service.href}
-              className="card p-5 no-underline transition hover:-translate-y-0.5 hover:border-parade"
-            >
-              <p className="text-sm font-semibold text-parade">{service.fromLabel}</p>
-              <h3 className="mt-2 font-display text-2xl text-olive">{service.label}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{service.summary}</p>
-              <p className="mt-4 text-sm font-semibold text-parade">Choose →</p>
-            </Link>
+            <ServiceCard key={service.slug} service={service} />
           ))}
         </div>
       </section>
@@ -149,10 +150,19 @@ export default function HomePage() {
       </section>
 
       <section className="container-page py-16">
-        <h2 className="font-display text-4xl text-olive">Suburbs we cover</h2>
-        <p className="mt-3 max-w-2xl text-muted">
-          Twenty Southern Highlands suburbs, each with its own page — not thin copies. $0 travel loading on all of them.
-        </p>
+        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <SiteImage
+            photo={AREAS_BANNER}
+            sizes="(max-width: 1024px) calc(100vw - 2rem), 480px"
+          />
+          <div>
+            <h2 className="font-display text-4xl text-olive">Suburbs we cover</h2>
+            <p className="mt-3 max-w-2xl text-muted">
+              Twenty Southern Highlands suburbs, each with its own page — not thin copies. $0 travel loading on all of
+              them.
+            </p>
+          </div>
+        </div>
         <ul className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {SUBURBS.map((suburb) => (
             <li key={suburb.slug}>
