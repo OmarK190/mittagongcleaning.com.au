@@ -91,7 +91,7 @@ gcloud builds submit --config cloudbuild.yaml --project YOUR_GCP_PROJECT
 1. Copy `.firebaserc.example` to `.firebaserc` and replace `YOUR_FIREBASE_PROJECT_ID`.
 2. Connect the Hosting site to the same GCP project that owns Cloud Run.
 3. **Cloud Run ingress must be `all`** so Firebase Hosting rewrites can reach the service.
-4. `firebase.json` sets `hosting.public` to `firebase-public` and rewrites `**` to Cloud Run service `mittagongcleaning` in `australia-southeast1`.
+4. `firebase.json` sets `hosting.public` to `firebase-public` (empty on purpose — no `index.html`, so `/` is not shadowed) and rewrites `**` to Cloud Run service `mittagongcleaning` in `australia-southeast1`.
 5. Deploy hosting: `firebase deploy --only hosting`.
 
 Map `mittagongcleaning.com.au` on Firebase Hosting (or Cloud Run + Load Balancer). The Next.js app reads `NEXT_PUBLIC_SITE_URL` for canonicals, sitemap and Open Graph.
