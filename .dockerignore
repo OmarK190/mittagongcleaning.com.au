@@ -1,0 +1,17 @@
+node_modules
+.next
+.git
+.gitignore
+Dockerfile
+cloudbuild.yaml
+firebase.json
+.firebaserc
+.firebaserc.example
+firebase-public
+README.md
+.env
+.env.*
+!.env.example
+npm-debug.log*
+*.md
+.cursor
