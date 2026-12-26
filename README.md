@@ -88,13 +88,27 @@ gcloud builds submit --config cloudbuild.yaml --project YOUR_GCP_PROJECT
 
 ## Firebase Hosting
 
-1. Copy `.firebaserc.example` to `.firebaserc` and replace `YOUR_FIREBASE_PROJECT_ID`.
-2. Connect the Hosting site to the same GCP project that owns Cloud Run.
-3. **Cloud Run ingress must be `all`** so Firebase Hosting rewrites can reach the service.
-4. `firebase.json` sets `hosting.public` to `firebase-public` (empty on purpose — no `index.html`, so `/` is not shadowed) and rewrites `**` to Cloud Run service `mittagongcleaning` in `australia-southeast1`.
-5. Deploy hosting: `firebase deploy --only hosting`.
+Production uses the existing POC project (`cs-poc-4kt26ylb6uuk57eohlvvxge`), Hosting site `mittagong-cleaning` and Cloud Run service `mittagongcleaning` in `australia-southeast1`. The site and default project are explicitly selected in `firebase.json` and `.firebaserc` so Hosting cannot accidentally deploy to the project's default site. The intentionally empty `firebase-public` directory ensures normal paths are rewritten to Cloud Run rather than shadowed by static Hosting files.
 
-Map `mittagongcleaning.com.au` on Firebase Hosting (or Cloud Run + Load Balancer). The Next.js app reads `NEXT_PUBLIC_SITE_URL` for canonicals, sitemap and Open Graph.
+Before the first Hosting release, check the existing service and Hosting site in that same project (Cloud Run must accept public requests):
+
+```bash
+gcloud run services describe mittagongcleaning --region australia-southeast1 --project cs-poc-4kt26ylb6uuk57eohlvvxge --format='value(status.url)'
+npx firebase-tools hosting:sites:list --project cs-poc-4kt26ylb6uuk57eohlvvxge
+```
+
+Verify the returned Cloud Run URL loads and the Hosting list includes `mittagong-cleaning`. Stop if either check fails; do not create a new site or deploy another website's configuration.
+
+From a clean, up-to-date checkout of merged `main`, publish Hosting only:
+
+```bash
+node --test tests/firebase-hosting.test.mjs &&
+npx firebase-tools deploy --only hosting --project cs-poc-4kt26ylb6uuk57eohlvvxge
+```
+
+Open [mittagong-cleaning.web.app](https://mittagong-cleaning.web.app/) and check the homepage and `/api/health`. Then connect `mittagongcleaning.com.au` in Firebase Hosting (and optionally redirect `www` to the apex) and apply the DNS records shown by Firebase. The Next.js app reads `NEXT_PUBLIC_SITE_URL` for canonicals, sitemap and Open Graph.
+
+After this first release, normal website updates continue through Cloud Build → Cloud Run. Redeploy Firebase Hosting only when its routing configuration changes.
 
 ## Health
 
